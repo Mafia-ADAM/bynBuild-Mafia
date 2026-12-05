@@ -14,3 +14,9 @@ flutter:
   uses-material-design: true
   assets:
     - assets/ground.png
+    - assets/player.png
+    - assets/gun.png
+    - assets/slime.png
+    - assets/zombie.png
+    - assets/goblin.png
+    - assets/boss.png
