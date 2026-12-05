@@ -56,13 +56,13 @@ class GamePainter extends CustomPainter {
     final img = g.images['ground'];
     if (img != null) {
       const tile = 64.0;
-      final x0 = math.max(0, (g.camera.dx / tile).floor() - 1);
-      final x1 = math.min(
+      final x0 = math.max<int>(0, (g.camera.dx / tile).floor() - 1);
+      final x1 = math.min<int>(
         (GameEngine.worldW / tile).ceil() - 1,
         ((g.camera.dx + g.viewW) / tile).floor() + 1,
       );
-      final y0 = math.max(0, (g.camera.dy / tile).floor() - 1);
-      final y1 = math.min(
+      final y0 = math.max<int>(0, (g.camera.dy / tile).floor() - 1);
+      final y1 = math.min<int>(
         (GameEngine.worldH / tile).ceil() - 1,
         ((g.camera.dy + GameEngine.viewH) / tile).floor() + 1,
       );
@@ -75,13 +75,13 @@ class GamePainter extends CustomPainter {
       }
     } else {
       const t = 16.0;
-      final x0 = math.max(0, (g.camera.dx / t).floor() - 1);
-      final x1 = math.min(
+      final x0 = math.max<int>(0, (g.camera.dx / t).floor() - 1);
+      final x1 = math.min<int>(
         (GameEngine.worldW / t).ceil() - 1,
         ((g.camera.dx + g.viewW) / t).floor() + 1,
       );
-      final y0 = math.max(0, (g.camera.dy / t).floor() - 1);
-      final y1 = math.min(
+      final y0 = math.max<int>(0, (g.camera.dy / t).floor() - 1);
+      final y1 = math.min<int>(
         (GameEngine.worldH / t).ceil() - 1,
         ((g.camera.dy + GameEngine.viewH) / t).floor() + 1,
       );
@@ -278,7 +278,7 @@ class GamePainter extends CustomPainter {
       Rect.fromCenter(
         center: Offset(center.dx, center.dy + h * 0.45),
         width: w * 0.75,
-        height: math.max(3.5, h * 0.18),
+        height: math.max<double>(3.5, h * 0.18),
       ),
       p,
     );
@@ -312,7 +312,7 @@ class GamePainter extends CustomPainter {
       Rect.fromCenter(
         center: Offset(center.dx, center.dy + sp.h * scale * 0.5 - 1),
         width: sp.w * scale * 0.8,
-        height: math.max(3.0, 3.0 * scale),
+        height: math.max<double>(3.0, 3.0 * scale),
       ),
       p,
     );
