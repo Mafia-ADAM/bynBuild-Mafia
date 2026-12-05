@@ -1,0 +1,14 @@
+name: pixel_arena
+description: لعبة أكشن بكسل من منظور علوي - اهزم الأعداء وارتقِ بالمستوى واختر تعزيزاتك.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <5.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
