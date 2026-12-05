@@ -13,13 +13,13 @@ enum EnemyType { slime, bat, brute, archer, boss }
 class PlayerStats {
   double maxHp = 100;
   double hp = 100;
-  double speed = 62;
+  double speed = 66;
   double damage = 10;
   double fireRate = 2.2;
   double bulletSpeed = 190;
   double range = 120;
   double crit = 0.05;
-  double regen = 0;
+  double regen = 0.5;
   double armor = 0;
   double splash = 0;
   int lifesteal = 0;
@@ -149,7 +149,7 @@ class GameEngine extends ChangeNotifier {
   int kills = 0;
   double time = 0;
   double spawnTimer = 0.5;
-  double bossTimer = 75;
+  double bossTimer = 120;
   double bossAlert = 0;
 
   final List<Enemy> enemies = <Enemy>[];
@@ -212,7 +212,7 @@ class GameEngine extends ChangeNotifier {
     kills = 0;
     time = 0;
     spawnTimer = 0.5;
-    bossTimer = 75;
+    bossTimer = 120;
     bossAlert = 0;
     fireCd = 0;
     invuln = 0;
@@ -250,7 +250,7 @@ class GameEngine extends ChangeNotifier {
     notifyListeners();
   }
 
-  int _needFor(int lvl) => (4 + lvl * 2.5).round();
+  int _needFor(int lvl) => (4 + lvl * 2.0).round();
 
   // ---------------------------------------------------------------- الإدخال
 
@@ -408,17 +408,17 @@ class GameEngine extends ChangeNotifier {
   void _spawn(double dt) {
     spawnTimer -= dt;
     if (spawnTimer <= 0) {
-      spawnTimer = math.max(0.22, 1.0 - time * 0.006);
-      final batch = math.min(4, 1 + (time / 50).floor());
+      spawnTimer = math.max(0.4, 1.0 - time * 0.004);
+      final batch = math.min(3, 1 + (time / 80).floor());
       for (int i = 0; i < batch; i++) {
-        if (enemies.length < 130) {
+        if (enemies.length < 90) {
           enemies.add(_makeEnemy(_pickType()));
         }
       }
     }
     bossTimer -= dt;
     if (bossTimer <= 0) {
-      bossTimer = 75;
+      bossTimer = 90;
       bossAlert = 3;
       enemies.add(_makeEnemy(EnemyType.boss));
     }
@@ -426,9 +426,9 @@ class GameEngine extends ChangeNotifier {
 
   EnemyType _pickType() {
     final r = rng.nextDouble();
-    if (time > 60 && r < 0.10) return EnemyType.brute;
-    if (time > 30 && r < 0.24) return EnemyType.archer;
-    if (time > 10 && r < 0.55) return EnemyType.bat;
+    if (time > 100 && r < 0.08) return EnemyType.brute;
+    if (time > 45 && r < 0.20) return EnemyType.archer;
+    if (time > 10 && r < 0.45) return EnemyType.bat;
     return EnemyType.slime;
   }
 
@@ -460,8 +460,8 @@ class GameEngine extends ChangeNotifier {
   }
 
   Enemy _makeEnemy(EnemyType t) {
-    final hpMul = 1.0 + time / 90.0;
-    final dmgMul = 1.0 + time / 240.0;
+    final hpMul = 1.0 + time / 150.0;
+    final dmgMul = 1.0 + time / 400.0;
     final spdMul = 1.0 + math.min(0.3, time / 600.0);
     double hp = 20;
     double speed = 30;
@@ -473,7 +473,7 @@ class GameEngine extends ChangeNotifier {
         hp = 22 * hpMul;
         speed = 34;
         radius = 5.5;
-        dmg = 7;
+        dmg = 6;
         xpv = 1;
         break;
       case EnemyType.bat:
@@ -487,7 +487,7 @@ class GameEngine extends ChangeNotifier {
         hp = 110 * hpMul;
         speed = 24;
         radius = 8;
-        dmg = 16;
+        dmg = 12;
         xpv = 4;
         break;
       case EnemyType.archer:
@@ -498,10 +498,10 @@ class GameEngine extends ChangeNotifier {
         xpv = 2;
         break;
       case EnemyType.boss:
-        hp = 600 * (1.0 + time / 150.0);
+        hp = 450 * (1.0 + time / 200.0);
         speed = 22;
         radius = 14;
-        dmg = 24;
+        dmg = 18;
         xpv = 20;
         break;
     }
@@ -559,17 +559,17 @@ class GameEngine extends ChangeNotifier {
           e.shootCd -= dt;
           if (e.shootCd <= 0 && dist < 150) {
             e.shootCd = 2.0 + rng.nextDouble();
-            _enemyBullet(e.pos, dir, e.damage, 75);
+            _enemyBullet(e.pos, dir, e.damage * 0.8, 65);
           }
           break;
         case EnemyType.boss:
           v = dir * e.speed;
           e.shootCd -= dt;
           if (e.shootCd <= 0) {
-            e.shootCd = 3.2;
-            for (int i = 0; i < 12; i++) {
-              final a = i * math.pi * 2 / 12 + time;
-              _enemyBullet(e.pos, Offset(math.cos(a), math.sin(a)), e.damage * 0.5, 60);
+            e.shootCd = 4.0;
+            for (int i = 0; i < 8; i++) {
+              final a = i * math.pi * 2 / 8 + time;
+              _enemyBullet(e.pos, Offset(math.cos(a), math.sin(a)), e.damage * 0.4, 55);
             }
           }
           break;
@@ -611,7 +611,7 @@ class GameEngine extends ChangeNotifier {
     if (invuln > 0 || state != GameState.playing) return;
     final eff = dmg * (1.0 - stats.armor);
     stats.hp -= eff;
-    invuln = 0.6;
+    invuln = 0.8;
     shake = 0.25;
     _burst(pos, const Color(0xFFFF4D4D), 8, 60);
     _addText(pos + const Offset(0, -10), '-${eff.round()}', const Color(0xFFFF6B6B));
@@ -722,6 +722,7 @@ class GameEngine extends ChangeNotifier {
   void _levelUp() {
     xp -= xpNeed;
     level += 1;
+    stats.hp = math.min(stats.maxHp, stats.hp + stats.maxHp * 0.25);
     xpNeed = _needFor(level);
     choices = _rollChoices();
     state = GameState.levelUp;
