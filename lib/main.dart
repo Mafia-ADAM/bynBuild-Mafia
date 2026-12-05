@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -6,6 +8,17 @@ import 'engine.dart';
 import 'overlays.dart';
 import 'painter.dart';
 
+Future<ui.Image?> _loadImg(String path) async {
+  try {
+    final data = await rootBundle.load(path);
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    return frame.image;
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations(const [
@@ -13,11 +26,21 @@ Future<void> main() async {
     DeviceOrientation.landscapeRight,
   ]);
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-  runApp(const PixelArenaApp());
+
+  final imgs = <String, ui.Image>{};
+  const keys = ['ground', 'player', 'gun', 'slime', 'zombie', 'goblin', 'boss'];
+  for (final k in keys) {
+    final img = await _loadImg('assets/$k.png');
+    if (img != null) imgs[k] = img;
+  }
+
+  runApp(PixelArenaApp(images: imgs));
 }
 
 class PixelArenaApp extends StatelessWidget {
-  const PixelArenaApp({super.key});
+  final Map<String, ui.Image> images;
+
+  const PixelArenaApp({super.key, required this.images});
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +56,15 @@ class PixelArenaApp extends StatelessWidget {
         textDirection: TextDirection.rtl,
         child: child ?? const SizedBox.shrink(),
       ),
-      home: const GameScreen(),
+      home: GameScreen(images: images),
     );
   }
 }
 
 class GameScreen extends StatefulWidget {
-  const GameScreen({super.key});
+  final Map<String, ui.Image> images;
+
+  const GameScreen({super.key, required this.images});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -54,6 +79,7 @@ class _GameScreenState extends State<GameScreen>
   @override
   void initState() {
     super.initState();
+    g.images.addAll(widget.images);
     WidgetsBinding.instance.addObserver(this);
     _ticker = createTicker(_tick)..start();
   }
