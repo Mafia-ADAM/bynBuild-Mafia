@@ -147,12 +147,12 @@ class Hud extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (g.bossAlert > 0)
+                  if (g.alertTimer > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: 24),
                       child: Center(
                         child: Text(
-                          '⚠️ زعيم قادم!',
+                          g.alertText,
                           style: _style(26, color: const Color(0xFFFF5C5C)),
                         ),
                       ),
