@@ -25,6 +25,14 @@ class PlayerStats {
   int lifesteal = 0;
   int shots = 1;
   int pierce = 0;
+  // تعزيزات سحرية
+  int lightning = 0;
+  int aura = 0;
+  int meteor = 0;
+  int orbs = 0;
+  int frost = 0;
+  int shieldMax = 0;
+  int homing = 0;
 }
 
 class Enemy {
@@ -39,6 +47,9 @@ class Enemy {
   double flash = 0;
   double shootCd;
   double phase;
+  double slow = 0;
+  double orbCd = 0;
+  final bool elite;
   Offset knock = Offset.zero;
   bool dead = false;
 
@@ -53,6 +64,7 @@ class Enemy {
     required this.xp,
     required this.shootCd,
     required this.phase,
+    this.elite = false,
   });
 }
 
@@ -112,6 +124,26 @@ class Decor {
   const Decor(this.pos, this.kind);
 }
 
+/// مؤثر سحري: 0 صاعقة، 1 حلقة متوسعة، 2 نيزك (إنذار ثم انفجار)
+class Fx {
+  final int kind;
+  Offset pos;
+  double life;
+  final double maxLife;
+  final double radius;
+  final double damage;
+  final Color color;
+
+  Fx({
+    required this.kind,
+    required this.pos,
+    required this.life,
+    required this.radius,
+    this.damage = 0,
+    this.color = const Color(0xFFFFFFFF),
+  }) : maxLife = life;
+}
+
 double _cl(double v, double lo, double hi) {
   if (v < lo) return lo;
   if (v > hi) return hi;
@@ -119,8 +151,8 @@ double _cl(double v, double lo, double hi) {
 }
 
 class GameEngine extends ChangeNotifier {
-  static const double worldW = 800;
-  static const double worldH = 600;
+  static const double worldW = 1600;
+  static const double worldH = 1200;
   static const double viewH = 170;
   static const double stickRadius = 56;
 
@@ -150,7 +182,20 @@ class GameEngine extends ChangeNotifier {
   double time = 0;
   double spawnTimer = 0.5;
   double bossTimer = 120;
-  double bossAlert = 0;
+  double alertTimer = 0;
+  String alertText = '';
+  int bossCount = 0;
+  double waveTimer = 45;
+
+  // السحر
+  double lightningCd = 2;
+  double auraTick = 0;
+  double meteorCd = 3;
+  double frostCd = 5;
+  int shieldCharges = 0;
+  double shieldTimer = 0;
+  double orbAngle = 0;
+  final List<Fx> fxs = <Fx>[];
 
   final List<Enemy> enemies = <Enemy>[];
   final List<Bullet> bullets = <Bullet>[];
@@ -188,7 +233,7 @@ class GameEngine extends ChangeNotifier {
 
   void _genDecor() {
     final r = math.Random(7);
-    for (int i = 0; i < 110; i++) {
+    for (int i = 0; i < 440; i++) {
       decor.add(Decor(
         Offset(12 + r.nextDouble() * (worldW - 24), 12 + r.nextDouble() * (worldH - 24)),
         r.nextInt(4),
@@ -213,7 +258,17 @@ class GameEngine extends ChangeNotifier {
     time = 0;
     spawnTimer = 0.5;
     bossTimer = 120;
-    bossAlert = 0;
+    alertTimer = 0;
+    alertText = '';
+    bossCount = 0;
+    waveTimer = 45;
+    lightningCd = 2;
+    auraTick = 0;
+    meteorCd = 3;
+    frostCd = 5;
+    shieldCharges = 0;
+    shieldTimer = 0;
+    orbAngle = 0;
     fireCd = 0;
     invuln = 0;
     shake = 0;
@@ -223,6 +278,7 @@ class GameEngine extends ChangeNotifier {
     bullets.clear();
     particles.clear();
     texts.clear();
+    fxs.clear();
     levels.clear();
     choices = <UpgradeDef>[];
     moveId = null;
@@ -315,10 +371,11 @@ class GameEngine extends ChangeNotifier {
     if (dt > 0.05) dt = 0.05;
     if (dt <= 0) return;
     time += dt;
-    if (bossAlert > 0) bossAlert = math.max(0.0, bossAlert - dt);
+    if (alertTimer > 0) alertTimer = math.max(0.0, alertTimer - dt);
     _updatePlayer(dt);
     _spawn(dt);
     _updateEnemies(dt);
+    _updateMagic(dt);
     _updateBullets(dt);
     _updateFx(dt);
     _updateCamera();
