@@ -8,7 +8,6 @@ class UpgradeDef {
   const UpgradeDef(this.id, this.emoji, this.name, this.desc, this.maxLevel);
 }
 
-/// تعزيز احتياطي يظهر فقط إذا لم يتبقَّ ما يكفي من التعزيزات.
 const UpgradeDef kHealDef = UpgradeDef(
   'heal',
   '🩹',
@@ -31,4 +30,12 @@ const List<UpgradeDef> kUpgrades = [
   UpgradeDef('vamp', '🧛', 'مصّ الحياة', '+1 صحة عند كل قتل', 4),
   UpgradeDef('boom', '💣', 'رصاص متفجر', 'انفجار يضرر الأعداء حول الهدف', 4),
   UpgradeDef('armor', '🛡️', 'درع', '-10% من الضرر الذي تتلقاه', 4),
+  // التعزيزات السحرية الجديدة
+  UpgradeDef('lightning', '🌩️', 'صاعقة', 'تضرب الأعداء القريبين بالبرق تلقائيًا', 5),
+  UpgradeDef('aura', '🔥', 'هالة حارقة', 'دائرة نار تحرق كل عدو يقترب منك', 5),
+  UpgradeDef('meteor', '☄️', 'نيازك', 'تسقط نيازك مدمرة حولك دوريًا', 5),
+  UpgradeDef('orbs', '🔮', 'كرات طاقة', '+1 كرة سحرية تدور وتدافع عنك', 4),
+  UpgradeDef('frost', '❄️', 'موجة صقيع', 'تُجمّد وتُبطئ حركة الأعداء حولك', 4),
+  UpgradeDef('shieldMax', '💠', 'درع سحري', '+1 شحنة حماية تمنع الضرر وتتجدد', 3),
+  UpgradeDef('homing', '🧲', 'تتبع سحري', 'يجعل رصاصك ينحني ليتتبع الأعداء', 3),
 ];
